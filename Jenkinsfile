@@ -1,63 +1,64 @@
 pipeline {
-    agent { label 'agent-shared-4' }
-    
-    tools {
-        jdk 'jdk27'    }
-    
-    environment {
-        APP_NAME = 'sre-lab'        greetings = "Building.. ${env.JOB_NAME}"    }
-    
-    parameters {
-        string(name: 'TARGET', defaultValue: 'dev', description: 'Environment Value')
-        choice(name: 'LEVEL', choices: ['quick', 'full'], description: 'How much to run')
-        booleanParam(name: 'Fail_on_purpose', defaultValue: false, description: 'Fail the build')
+    agent 
+    {
+        label 'agent-shared-5'
     }
-    
+    tools {
+        jdk 'jdk27'
+    }
+    environment {
+        APP_NAME = 'sre-lab'
+        greetings = 'Building.. ${env.JOB_NAME}'
+    }
+    parameters{
+        string (name:'TARGET',defaultValue:'dev',description:'Environment Value')
+        choice (name:'LEVEL',choices : ['quick','full',],description : 'How much to run')
+        booleanParam (name : 'Fail_on_purpose',defaultValue:false,description:'Fail the  build')
+    }
     stages {
-        stage('Always run') {
-            steps {
-                echo "Target is ${params.TARGET}, level is ${params.LEVEL}"            }
-        }
-        
-        stage('when full') {
-            when {
-                expression { params.LEVEL == 'full' }
+        stage('Always run'){
+            steps{
+                echo "Target is ${params.TARGET}, level is ${params.LEVEL}"
             }
-            steps {
-                echo "Running the full set"            }
         }
-        
+        stage('when full') {
+            when { expression { params.LEVEL == 'full'}}
+                steps {
+                    echo "Running the full set"
+                }
+        }
         stage('Host') {
             steps {
-                sh 'hostname'            }
-        }
-        
-        stage('Versions') {
-            steps {
-                sh '''
-                    git --version
-                    docker --version
-                    terraform --version
-                    python3 --version
-                '''            }
-        }
-        
-        stage('Environment') {
-            steps {
-                echo "${greetings}, build number ${env.BUILD_NUMBER}"            }
-        }
-        
-        stage('Terraform Init') {
-            steps {
-                dir('terraform') {
-                    sh 'terraform init -input=false'                }
+                script {
+                    sh 'hostname'
+                }
             }
         }
-        
-        stage('Terraform Plan') {
+        stage("versions") {
             steps {
-                dir('terraform') {
-                    sh 'terraform plan -input=false'                }
+                script {
+                    sh '''
+                        git --version
+                        docker --version
+                        terraform --version
+                        python3 --version
+                    '''
+                }
+            }
+        }
+        stage("environment") {
+            steps {
+                script {
+                    echo "${greetings}, build number ${env.BUILD_NUMBER}"
+                }
+            }
+        }
+        stage('plan') {
+            steps {
+                sh '''
+                terraform init
+                terraform plan
+                '''
             }
         }
     }
