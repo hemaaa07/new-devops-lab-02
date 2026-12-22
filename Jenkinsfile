@@ -55,10 +55,12 @@ pipeline {
         }
         stage('plan') {
             steps {
-                sh '''
+                dir('terraform-ec2') {
+                    sh '''
                 terraform init
                 terraform plan
                 '''
+                }
             }
         }
     }
