@@ -9,6 +9,9 @@ pipeline {
     environment {
         APP_NAME = 'sre-lab'
         greetings = 'Building.. ${env.JOB_NAME}'
+        AWS_DEFAULT_REGION = 'us-east-2'
+        AWS_ACCESS_KEY_ID = credentials('user6-accesskey')
+        AWS_SECRET_ACCESS_KEY = credentials('user6-secretkey')
     }
     parameters{
         string (name:'TARGET',defaultValue:'dev',description:'Environment Value')
@@ -57,9 +60,9 @@ pipeline {
             steps {
                 dir('terraform-ec2') {
                     sh '''
+                aws sts get-caller-identity
                 terraform init
                 terraform plan
-                terraform apply -auto-approve -no-color
                 '''
                 }
             }
